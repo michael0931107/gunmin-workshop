@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIXCIN WORKSHOP | GUNMIN (團員班專屬)</title>
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --card-bg: rgba(18, 20, 26, 0.88);
+      --border: rgba(255, 255, 255, 0.15);
+      --accent: #ef4444;
+      --gold: #fbbf24;
+      --text: #ffffff;
+      --sub: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 80px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 全螢幕背景 YouTube 影片 */
+    .video-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #player {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100vw;
+      height: 56.25vw;
+      min-height: 100vh;
+      min-width: 177.77vh;
+      transform: translate(-50%, -50%);
+      opacity: 0.85;
+      filter: saturate(1.15) contrast(1.05);
+      border: none;
+    }
+    .video-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.65) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* 懸浮音樂控制按鈕 */
+    .audio-control-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      transition: all 0.25s ease;
+    }
+    .audio-control-btn:hover {
+      background: #ffffff;
+      color: #000000;
+      transform: scale(1.05);
+    }
+
+    .container { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+
+    /* 頂部海報 */
+    .poster-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .poster-img { width: 100%; height: auto; display: block; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      backdrop-filter: blur(14px);
+    }
+    .badge { display: inline-block; background: var(--gold); color: #000; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; letter-spacing: 1px; }
+    .limit-badge {
+      display: inline-block;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-left: 8px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.03); }
+    }
+    h1 { font-size: 24px; font-weight: 900; margin-bottom: 14px; }
+    .highlight-box { background: rgba(255, 255, 255, 0.05); border-left: 3px solid var(--gold); padding: 14px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14px; }
+    .confidential-tag {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin: 6px 0 10px;
+    }
+    .bank-card { background: rgba(59, 130, 246, 0.1); border: 1px dashed #3b82f6; border-radius: 12px; padding: 16px; margin: 16px 0; font-size: 14px; }
+    .price-tag { font-size: 19px; font-weight: 900; color: var(--gold); }
+    .notice { font-size: 13px; color: #f87171; line-height: 1.7; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    label span { color: var(--accent); }
+    input[type="text"], input[type="email"], select { width: 100%; padding: 12px; background: rgba(35, 38, 46, 0.85); border: 1px solid var(--border); border-radius: 8px; color: #fff; font-size: 15px; }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+    .hint { font-size: 12px; color: var(--sub); margin-top: 5px; }
+    .checkbox-group { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--sub); margin: 20px 0; }
+    .checkbox-group input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--gold); }
+    .submit-btn { width: 100%; background: var(--gold); color: #000; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .submit-btn:hover { background: #f59e0b; }
+    .submit-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+    #success { display: none; text-align: center; padding: 40px 20px; }
+
+    @media (max-width: 600px) {
+      .audio-control-btn { bottom: 16px; right: 16px; padding: 10px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- YouTube 背景 MV -->
+  <div class="video-background">
+    <div id="player"></div>
+  </div>
+  <div class="video-overlay"></div>
+
+  <!-- 音樂控制按鈕 -->
+  <button type="button" id="audioToggleBtn" class="audio-control-btn" onclick="toggleAudio()">
+    <span id="audioIcon">🔇</span> <span id="audioText">點擊播放音樂</span>
+  </button>
+
+  <div class="container">
+
+    <!-- 頂部海報 -->
+    <div class="poster-box">
+      <img src="https://i.meee.com.tw/48iGoKy.jpg" alt="GUNMIN WORKSHOP" class="poster-img">
+    </div>
+
+    <div class="card" id="info-card">
+      <div class="badge">MIXCIN CREW ONLY</div>
+      <span class="limit-badge">🔥 僅限 40 人・額滿即止</span>
+      <h1>韓國 YG 舞蹈訓練師 GUNMIN WORKSHOP<br><span style="font-size:15px; color:var(--gold); font-weight:400;">團員班專屬報名</span></h1>
+
+      <!-- 師資介紹 -->
+      <div class="highlight-box">
+        <p style="font-size: 15px; font-weight: bold; margin-bottom: 6px;">🇰🇷 導師簡介｜GUNMIN（李建旻）</p>
+        <p style="color: #e5e7eb; margin-bottom: 8px;">
+          男團 <strong>B.I.G</strong> 隊長兼舞力擔當、企劃雙人組 <strong>Triple Seven (777)</strong> 核心成員，現以 <strong>YGX / YG Entertainment 專屬舞者兼舞蹈訓練師</strong> 身分活躍於韓國頂尖演藝業界。
+        </p>
+        <p style="font-weight: 700; margin-top: 10px; color:#fff;">【代表作品與編舞指導】</p>
+        <p>• <strong>BABYMONSTER</strong> –《BATTER UP》出道曲及後續表演編排指導、走位訓練核心成員</p>
+        <p>• <strong>TREASURE</strong> –《BONA BONA》、《JIKJIN》主打編舞設計、排舞及 MV/回歸舞台肢體指導</p>
+        <p>• <strong>B.I.G</strong> –《FLASHBACK》、《ILLUSION》親自引領刀群舞編排</p>
+        <p>• <strong>合作企劃</strong> – 參與《The Unit》等選秀節目編舞，及 BLACKPINK 成員個人 Solo 巡演、WINNER 舞台等專屬舞者陣容</p>
+        <p style="font-size: 13px; color: var(--gold); margin-top: 8px;">以 Choreography 為核心，帶你感受真正的舞台律動與節奏細節！</p>
+      </div>
+
+      <!-- 課程資訊 -->
+      <div class="highlight-box">
+        <p>📅 <strong>活動日期：</strong>12/5（六）</p>
+        <p>⏰ <strong>活動時間：</strong>16:30 - 18:00</p>
+        <p>📍 <strong>活動地點：</strong>MIXCIN 雙星館</p>
+        <p>🔥 <strong>名額限制：</strong><strong style="color:var(--accent); font-size:16px;">全班嚴格僅限 40 人</strong>（依匯款查帳順序為準）</p>
+        <p style="margin-top: 10px;">💰 <strong>團員專屬優惠方案：</strong></p>
+        <div class="confidential-tag">🔒（原價1500，特協商爭取團員特別優惠價，對外請保密）</div>
+        <p>• <strong>10/15 (含) 前早鳥報名並繳費：</strong><span class="price-tag">NT$ 1,000 元</span></p>
+        <p>• <strong>10/16 - 11/30 報名並繳費：</strong><span class="price-tag">NT$ 1,200 元</span></p>
+      </div>
+
+      <!-- 匯款轉帳資訊 -->
+      <div class="bank-card">
+        <p style="font-weight: 800; color: #60a5fa; margin-bottom: 6px;">🔺 匯款轉帳帳號資訊：</p>
+        <p>• <strong>銀行代碼：</strong>台新銀行（812）</p>
+        <p>• <strong>分行：</strong>忠孝分行</p>
+        <p>• <strong>戶名：</strong>舞際藝耀有限公司</p>
+        <p>• <strong>帳號：</strong><strong style="color:#ffffff; font-size: 16px; letter-spacing: 0.5px;">2063-01-0003788-9</strong></p>
+        <p style="font-size: 12px; color: #93c5fd; margin-top: 8px;">※ 本課程不接受現場付款，請完成轉帳後填寫末五碼送出。後續查帳核對完畢後，將發送確認信至您的信箱。</p>
+      </div>
+
+      <div class="notice">
+        <p>⚠️《全班僅限 40 人，額滿即停止報名》</p>
+        <p>⚠️《11/30 後即不接受退款》</p>
+        <p>⚠️《退費手續皆於雙星館櫃檯辦理》</p>
+      </div>
+    </div>
+
+    <!-- 報名表單 -->
+    <form id="crewWorkshopForm" class="card" onsubmit="handleForm(event)">
+      <div class="form-group">
+        <label>所屬舞團 / 班級名稱 <span>*</span></label>
+        <input type="text" name="crewName" placeholder="例：MIXCIN Crew / ZAZA / PASSION 等" required>
+      </div>
+      <div class="form-group">
+        <label>學員姓名 <span>*</span></label>
+        <input type="text" name="name" placeholder="請填寫報名本名" required>
+      </div>
+      <div class="form-group">
+        <label>連絡電話 <span>*</span></label>
+        <input type="text" name="phone" placeholder="例：0912-345-678" required>
+      </div>
+      <div class="form-group">
+        <label>Email 電子信箱 <span>*</span></label>
+        <input type="email" name="email" placeholder="查帳成功後將發送通知信至此信箱" required>
+        <div class="hint">請務必填寫正確，查帳通知將透過 Email 發送</div>
+      </div>
+      <div class="form-group">
+        <label>LINE ID <span>*</span></label>
+        <input type="text" name="lineId" placeholder="方便課務緊急聯絡" required>
+      </div>
+      <div class="form-group">
+        <label>報名收費方案 <span>*</span></label>
+        <select name="feeScheme" required>
+          <option value="10/15前早鳥 NT$1000">10/15 (含) 前早鳥匯款 NT$1,000</option>
+          <option value="10/16-11/30團員 NT$1200">10/16 - 11/30 期間匯款 NT$1,200</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>匯款帳號末五碼 <span>*</span></label>
+        <input type="text" name="remitLast5" placeholder="請填寫您轉出帳號的後五碼數字" required>
+        <div class="hint">請於送出前完成轉帳至台新銀行（812）2063-01-0003788-9</div>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="agree" name="agree" required>
+        <label for="agree">我已詳閱並同意報名須知：全班僅限 40 人額滿即止；11/30 後不接受退款；退費皆於雙星館櫃檯辦理；查帳後以 Email 通知為報名成功依據。</label>
+      </div>
+
+      <button type="submit" id="btn" class="submit-btn">確認送出團員報名資料</button>
+    </form>
+
+    <div id="success" class="card">
+      <h2 style="font-size: 22px; margin-bottom: 12px; color:var(--gold);">🎉 團員報名資料已成功送出！</h2>
+      <p style="color: var(--sub); margin-bottom: 14px;">工作人員將於 1-2 個工作天內核對您的匯款帳號末五碼。</p>
+      <div class="highlight-box" style="text-align: left;">
+        <p>查帳確認無誤後，系統將<strong>寄發「報名成功確認信」至您的 Email 信箱</strong>，請密切留意信箱通知！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 載入 YouTube 播放器 API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="config.js"></script>
+  <script>
+    let player;
+    let isAudioPlaying = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        videoId: 'olDWm2veCrM',
+        playerVars: {
+          'autoplay': 1,
+          'mute': 1,
+          'start': 60,
+          'loop': 1,
+          'playlist': 'olDWm2veCrM',
+          'controls': 0,
+          'showinfo': 0,
+          'rel': 0,
+          'modestbranding': 1,
+          'playsinline': 1
+        },
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady(event) {
+      event.target.playVideo();
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.ENDED) {
+        player.seekTo(60);
+        player.playVideo();
+      }
+    }
+
+    function toggleAudio() {
+      if (!player) return;
+      if (!isAudioPlaying) {
+        player.unMute();
+        player.setVolume(85);
+        isAudioPlaying = true;
+        document.getElementById('audioIcon').innerText = "🔊";
+        document.getElementById('audioText').innerText = "關閉音樂";
+        document.getElementById('audioToggleBtn').style.background = "#ffffff";
+        document.getElementById('audioToggleBtn').style.color = "#000000";
+      } else {
+        player.mute();
+        isAudioPlaying = false;
+        document.getElementById('audioIcon').innerText = "🔇";
+        document.getElementById('audioText').innerText = "點擊播放音樂";
+        document.getElementById('audioToggleBtn').style.background = "rgba(0, 0, 0, 0.75)";
+        document.getElementById('audioToggleBtn').style.color = "#ffffff";
+      }
+    }
+
+    function handleForm(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn');
+      btn.disabled = true;
+      btn.innerText = "資料核對傳送中...";
+
+      var f = document.getElementById('crewWorkshopForm');
+      var payload = {
+        isCrew: true,
+        crewName: f.crewName.value,
+        fee: f.feeScheme.value,
+        name: f.name.value,
+        phone: f.phone.value,
+        email: f.email.value,
+        lineId: f.lineId.value,
+        remitLast5: f.remitLast5.value,
+        agreeRefund: f.agree.checked
+      };
+
+      submitToSheet(payload)
+        .then(function(res) {
+          if (res && res.success) {
+            f.style.display = 'none';
+            document.getElementById('info-card').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            alert('報名失敗：' + ((res && res.error) || '請稍後再試'));
+            btn.disabled = false;
+            btn.innerText = "重新送出";
+          }
+        })
+        .catch(function(err) {
+          alert('發生系統錯誤：' + err);
+          btn.disabled = false;
+          btn.innerText = "重新送出";
+        });
+    }
+  </script>
+</body>
+</html>
